@@ -1,0 +1,25 @@
+{
+  "name": "StudyQuest: Biology 1 and Algebra 1",
+  "short_name": "StudyQuest",
+  "description": "Exam prep for Biology 1 and Algebra 1 with flashcards, quizzes, lightning rounds and practice tests.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#18a957",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

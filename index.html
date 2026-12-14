@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18a957">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StudyQuest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>StudyQuest</title>
+<meta name="claude:search" content="StudyQuest, a game-style exam prep app for Biology 1 and Algebra 1, units 1 to 5. Earn XP, levels, streaks and badges while studying with flip flashcards, a quiz that explains the right answer and your mistake, a 60-second lightning round, a practice test and a review deck of missed questions. Bright, chunky Duolingo-like look with green and blue subject themes and confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fb,#0c111d);--card:light-dark(#ffffff,#161e30);--ink:light-dark(#121826,#eef2fb);--mut:light-dark(#5b6579,#9aa6bf);--line:light-dark(#dfe5ef,#283350);--ok:#16a34a;--okd:#0f7a36;--okbg:light-dark(#dcf7e5,#0f2e1c);--bad:#ff4b55;--badd:#cf2a35;--badbg:light-dark(#ffe3e5,#3a1519);--acc:#ffc531;--accd:#d99a00;--hot:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.bio{--sub:#18a957;--subd:#0e7f3f;--subl:light-dark(#d6f5e2,#123323)}body.alg{--sub:#2f6bff;--subd:#1b47c4;--subl:light-dark(#dbe5ff,#16224a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0}
+.in{max-width:980px;margin:0 auto;padding-inline:16px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#1b1400;font-weight:900;font-size:17px;padding:12px 26px;border-radius:16px;box-shadow:0 5px 0 var(--accd);transition:transform .08s,box-shadow .08s}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accd)}
+.cta.g{background:var(--sub);color:#fff;box-shadow:0 5px 0 var(--subd)}.cta.g:active{box-shadow:0 1px 0 var(--subd)}
+.cta.ghost{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="bio">
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--line)}
+.top{padding-top:env(safe-area-inset-top)}.top .in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top .in{display:flex;align-items:center;gap:10px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:20px;margin-right:auto;min-height:44px}
+.logo svg{width:32px;height:32px;flex:none}
+.chip{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:16px;padding:0 10px;border-radius:12px;min-height:40px}
+.chip svg{width:22px;height:22px}
+#c-streak{color:var(--hot)}#c-xp{color:var(--accd)}:root[data-theme=dark] #c-xp{color:var(--acc)}
+#c-lv{background:var(--sub);color:#fff}
+#snd{color:var(--mut)}
+</style>
+<header class="top"><div class="in">
+<button class="logo" id="logo" aria-label="Home"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#ffc531"/><path d="M7 10.5c3.2-1.6 6-1.6 8.5 0v13c-2.5-1.6-5.3-1.6-8.5 0zM16.5 10.5c2.5-1.6 5.3-1.6 8.5 0v13c-3.2-1.6-6-1.6-8.5 0z" fill="#1b1400"/></svg>StudyQuest</button>
+<span class="chip" id="c-streak" title="Day streak"></span>
+<span class="chip" id="c-xp" title="Total XP"></span>
+<span class="chip" id="c-lv" title="Level"></span>
+<button class="chip" id="snd" aria-label="Sound on or off"></button>
+</div></header>
+
+<style>
+.hero{background:var(--sub);color:#fff;padding:22px 0 30px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:26px;background:var(--bg);border-radius:26px 26px 0 0}
+.seg{display:inline-flex;background:rgba(0,0,0,.18);padding:4px;border-radius:16px;gap:4px}
+.seg button{padding:6px 18px;border-radius:12px;font-weight:900;color:#fff;opacity:.85}
+.seg button[aria-pressed=true]{background:#fff;color:var(--subd);opacity:1}
+.hg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:16px;padding-bottom:12px}
+.kick{font-weight:800;opacity:.85;margin:0 0 6px}
+.hero h1{font-size:clamp(38px,8vw,60px)}
+.lead{font-size:18px;font-weight:700;margin:10px 0 16px;opacity:.95}
+.lvl{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;margin-bottom:20px;max-width:420px}
+.lvl .t{flex:1;height:14px;border-radius:9px;background:rgba(0,0,0,.22);overflow:hidden}
+.lvl .t i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.art svg{width:100%;height:auto;max-height:300px}
+@media(max-width:420px){.logo{font-size:0;gap:0}.chip{padding:0 6px}}
+@media(max-width:640px){.hg{grid-template-columns:1fr}.art{order:-1;max-width:330px;margin:0 auto;width:100%}.art svg{max-height:200px}}
+</style>
+<main id="app"></main>
+
+<style>
+.sec{margin:26px auto 0}
+.sec h2{font-size:24px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sec h2 small{font-size:14px;color:var(--mut);font-weight:700;margin-left:auto}
+.ug{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ut{background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:transform .08s}
+.ut[aria-pressed=true]{border-color:var(--sub);box-shadow:0 4px 0 var(--subd);background:var(--subl)}
+.ut b{font-size:15px;font-weight:900}.ut span{font-size:13px;line-height:1.2;color:var(--mut);font-weight:700}
+.ring{width:58px;height:58px}
+.ring text{font:900 15px Nunito,sans-serif;fill:var(--ink)}
+.ab{font-weight:800;color:var(--sub);min-height:32px;font-size:14px}
+:root[data-theme=dark] .ab{color:var(--subl)}
+@media(max-width:640px){.ug{grid-template-columns:repeat(2,minmax(0,1fr))}.ug .ut:last-child{grid-column:span 2}}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.mt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);border-radius:20px;padding:14px 16px;transition:transform .08s,box-shadow .08s}
+.mt:active,.ut:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.mt .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.mt .ic svg{width:30px;height:30px}
+.mt b{display:block;font-size:18px;font-weight:900}.mt span{display:block;color:var(--mut);font-size:14px;font-weight:700;line-height:1.3}
+.mt .n{margin-left:auto;flex:none;background:var(--bad);color:#fff;font-weight:900;border-radius:99px;padding:2px 10px;font-size:14px}
+.bg{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.bd{flex:none;scroll-snap-align:start;width:112px;text-align:center;font-size:13px;font-weight:800;line-height:1.2}
+.bd .md{width:72px;height:72px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#7a4d00;box-shadow:0 4px 0 var(--accd)}
+.bd .md svg{width:36px;height:36px}
+.bd.off .md{background:var(--line);color:var(--mut);box-shadow:0 4px 0 light-dark(#c9d1df,#1b2338)}
+.bd.off{color:var(--mut)}
+.bd small{display:block;font-weight:700;color:var(--mut);margin-top:2px}
+.foot{font-size:13px;color:var(--mut);margin:30px auto 40px}
+</style>
+
+<style>
+.play{max-width:760px;margin:0 auto;padding:16px 16px 230px}
+.pt{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.pt .x{color:var(--mut);width:44px;flex:none}.pt .x svg{width:26px;height:26px;margin:auto}
+.pb{flex:1;height:18px;border-radius:12px;background:var(--line);overflow:hidden}
+.pb i{display:block;height:100%;background:var(--sub);border-radius:12px;transition:width .35s;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+.pb.time i{background:var(--hot);transition:none}
+.cb{display:flex;align-items:center;gap:3px;font-weight:900;color:var(--hot);font-size:18px;min-width:54px;justify-content:flex-end}
+.cb svg{width:22px;height:22px}.cb.zero{color:var(--line)}
+.tag{display:inline-block;font-size:14px;font-weight:800;color:var(--sub);background:var(--subl);padding:3px 12px;border-radius:99px}
+:root[data-theme=dark] .tag{color:#fff}
+.qt{font-size:clamp(22px,5vw,30px);line-height:1.25;margin:12px 0 22px;font-weight:900}
+.op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;margin-bottom:12px;font-size:18px;font-weight:700;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:18px;transition:transform .08s,box-shadow .08s}
+.op:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.op kbd{flex:none;width:32px;height:32px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font:900 15px Nunito,sans-serif;color:var(--mut)}
+.op.sel{border-color:var(--sub);background:var(--subl);box-shadow:0 4px 0 var(--sub)}
+.op.right{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok)}.op.right kbd{border-color:var(--ok);color:var(--ok)}
+.op.wrong{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);animation:shake .4s}.op.wrong kbd{border-color:var(--bad);color:var(--bad)}
+.op.dim{opacity:.5}.op:disabled{cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;border-top:2px solid var(--line);background:var(--card);padding:18px 0 calc(18px + env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet.ok{background:var(--okbg);border-color:transparent}.sheet.no{background:var(--badbg);border-color:transparent}
+.sheet .in{max-width:760px}
+.sheet h3{font-size:24px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sheet h3 .bub{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none}
+.sheet h3 .bub svg{width:24px;height:24px}
+.sheet.ok h3{color:var(--okd)}.sheet.no h3{color:var(--badd)}
+:root[data-theme=dark] .sheet.ok h3{color:#4ade80}:root[data-theme=dark] .sheet.no h3{color:#ff8a90}
+.sheet.ok h3 .bub{color:var(--ok)}.sheet.no h3 .bub{color:var(--bad)}
+.sheet p{margin:6px 0;font-size:16px}.sheet p b{font-weight:900}
+.sheet .cta{width:100%;margin-top:12px}
+.sheet.ok .cta{background:var(--ok);color:#fff;box-shadow:0 5px 0 var(--okd)}
+.sheet.no .cta{background:var(--bad);color:#fff;box-shadow:0 5px 0 var(--badd)}
+.xpf{font-weight:900;color:var(--accd);margin-left:auto;font-size:18px}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:14;animation:fl .45s}
+@keyframes fl{from{opacity:.35}to{opacity:0}}
+.mult{background:var(--hot);color:#fff;font-weight:900;border-radius:10px;padding:2px 9px;font-size:16px}
+</style>
+
+<style>
+.fcw{perspective:1400px;margin:6px 0 18px}
+.fc{position:relative;width:100%;min-height:min(50vh,360px);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1);border-radius:26px}
+.fc.on{transform:rotateY(180deg)}
+.fc .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px}
+.fc .fr{background:var(--sub);color:#fff;box-shadow:0 8px 0 var(--subd);font-size:clamp(26px,6vw,38px);font-weight:900;line-height:1.15}
+.fc .bk{background:var(--card);border:3px solid var(--sub);box-shadow:0 8px 0 var(--subd);transform:rotateY(180deg);font-size:clamp(18px,4vw,23px);font-weight:700;line-height:1.45}
+.fc small{font-size:14px;font-weight:800;opacity:.8;margin-bottom:14px;display:block}
+.fc .bk small{color:var(--sub)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.sm{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.sm button{font-weight:800;color:var(--mut);padding:6px 14px;border-radius:12px;border:2px solid var(--line)}
+.sm button[aria-pressed=true]{color:var(--sub);border-color:var(--sub)}
+.res{max-width:760px;margin:0 auto;padding:26px 16px 60px;text-align:center}
+.res .bigring{width:170px;height:170px;margin:0 auto 14px}
+.res .bigring text{font:900 38px Nunito,sans-serif;fill:var(--ink)}
+.res h1{font-size:clamp(30px,7vw,44px);margin-bottom:8px}
+.res .sub{color:var(--mut);font-weight:700;font-size:17px;margin:0 0 20px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.kp div{border:2px solid var(--line);border-radius:18px;padding:12px 6px;background:var(--card)}
+.kp b{display:block;font-size:26px;font-weight:900}.kp span{font-size:13px;font-weight:800;color:var(--mut)}
+.kp .y{border-color:var(--acc)}.kp .y b{color:var(--accd)}.kp .o{border-color:var(--hot)}.kp .o b{color:var(--hot)}.kp .g{border-color:var(--sub)}.kp .g b{color:var(--sub)}
+.ms{text-align:left;margin-top:30px}
+.ms h2{font-size:24px;margin-bottom:12px}
+.mi{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.mi .q{font-weight:900;font-size:18px;margin:8px 0 10px;line-height:1.3}
+.mi p{margin:6px 0}
+.mi .yc{color:var(--badd)}.mi .cc{color:var(--okd)}
+:root[data-theme=dark] .mi .yc{color:#ff8a90}:root[data-theme=dark] .mi .cc{color:#4ade80}
+.empty{text-align:center;padding:60px 16px;max-width:520px;margin:0 auto}
+.empty h1{font-size:30px;margin:12px 0 8px}.empty p{color:var(--mut);font-weight:700}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0 24px}
+.cnt button{padding:10px 20px;border-radius:14px;font-weight:900;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);background:var(--card)}
+.cnt button[aria-pressed=true]{border-color:var(--sub);box-shadow:0 4px 0 var(--subd);background:var(--subl)}
+#toast{position:fixed;left:50%;top:72px;transform:translate(-50%,-30px);opacity:0;z-index:40;background:var(--ink);color:var(--bg);font-weight:900;padding:12px 20px;border-radius:16px;transition:.3s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:92vw}
+#toast svg{width:22px;height:22px;color:var(--acc)}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.pop{position:fixed;z-index:41;font-weight:900;color:var(--accd);font-size:20px;pointer-events:none;animation:pop .9s forwards;text-shadow:0 2px 0 var(--card)}
+@keyframes pop{to{transform:translateY(-36px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const UNITS={
+bio:["Science of biology","Chemistry of life","Cells and transport","Cell energy","Cell division and DNA"],
+alg:["Expressions and real numbers","Solving equations","Inequalities","Functions and linear graphs","Systems of equations"]};
+
+// [unit, question, correct, explanation, wrong1, why1, wrong2, why2, wrong3, why3]
+const Q={bio:[
+[1,"Which statement is a testable hypothesis?","If plants get more light, then they will grow taller.","A hypothesis is a testable prediction, often written as “If…then…”, that names a cause (light) and an effect you can measure (height).","Plants are the most beautiful organisms.","That's an opinion. “Beautiful” can't be measured, so it can't be tested.","Why do plants grow toward light?","That's a question, which comes before a hypothesis. A hypothesis is a possible answer you can test.","Plants grow.","That's an observation. It doesn't predict how one variable affects another."],
+[1,"A student tests how the amount of fertilizer affects plant height. What is the independent variable?","The amount of fertilizer","The independent variable is the one the scientist changes on purpose. Here that's the fertilizer amount.","Plant height","Plant height is the dependent variable. It's what you measure, and it depends on the fertilizer.","The type of pot used for every plant","Something kept the same for all plants is a constant (controlled variable), not the independent variable.","The plants that get no fertilizer","Those plants are the control group. They're a group, not the variable being changed."],
+[1,"What is the purpose of a control group?","To give a baseline to compare the experimental groups against","The control group doesn't get the treatment, so you can tell whether the treatment actually caused a change.","To receive the largest amount of the treatment","That would just be another experimental group. The control gets none or the normal amount.","To prove the hypothesis is correct","Experiments support or don't support a hypothesis. They never prove it 100%.","To make the experiment finish faster","A control group has nothing to do with speed. It's there for comparison."],
+[1,"Which characteristic is shared by ALL living things?","They are made of one or more cells","Every living thing, from bacteria to trees to people, is made of cells.","They can move from place to place","Plants and fungi are alive but don't travel around, so movement isn't a universal trait.","They have a nervous system","Plants, fungi and bacteria have no nervous system, but they still respond to stimuli in other ways.","They reproduce sexually","Many organisms, like bacteria, reproduce asexually. The trait is “reproduction,” not specifically sexual reproduction."],
+[1,"Homeostasis means:","Keeping stable internal conditions","Homeostasis is keeping things like body temperature, water and pH steady even when the outside changes.","Growing larger over time","That's growth and development, which is a separate characteristic of life.","Passing traits to offspring","That's heredity, which is part of reproduction.","A species changing over many generations","That's evolution (adaptation). It happens to populations, not inside one organism's body."],
+[1,"In science, a theory is:","A well-tested explanation supported by lots of evidence","Scientific theories, like cell theory, explain why things happen and are backed by many experiments. They can still be revised.","Just a guess","That's the everyday meaning. In science, a guess or testable prediction is a hypothesis.","A rule that can never change","Theories can be revised with new evidence. Also, laws describe what happens, while theories explain why.","One scientist's personal opinion","Theories are accepted because of repeated evidence from many scientists, not opinion."],
+[1,"Which shows the levels of organization from smallest to largest?","Cell → tissue → organ → organ system → organism","Similar cells form tissues, tissues form organs, organs work together in organ systems, and systems make an organism.","Tissue → cell → organ → organ system → organism","Cells come first, because tissues are made of cells.","Cell → organ → tissue → organ system → organism","Tissues come before organs. An organ, like the heart, is made of several tissues.","Organism → organ system → organ → tissue → cell","That's largest to smallest, which is backwards."],
+[1,"Data recorded as numbers (like 12 cm or 30 seconds) are called:","Quantitative data","Quantitative means quantity: anything you count or measure with numbers.","Qualitative data","Qualitative data describe qualities, like color, smell or texture, without numbers.","Inferences","An inference is a conclusion you draw from observations, not the raw data.","A hypothesis","A hypothesis is a testable prediction, not recorded data."],
+[2,"What are the building blocks (monomers) of proteins?","Amino acids","Proteins are long chains of amino acids, and the order of the amino acids sets the protein's shape and job.","Nucleotides","Nucleotides build nucleic acids (DNA and RNA).","Monosaccharides (simple sugars)","Simple sugars build carbohydrates.","Glycerol and fatty acids","Those build lipids (fats)."],
+[2,"What is the main function of carbohydrates?","Quick, short-term energy","Sugars like glucose are the cell's go-to fuel. Starch and glycogen store it for later.","Storing hereditary information","That's the job of nucleic acids (DNA and RNA).","Speeding up chemical reactions","That's enzymes, which are proteins.","Long-term energy storage and insulation","That's lipids, which hold more energy per gram and insulate."],
+[2,"How do enzymes speed up reactions?","They lower the activation energy","Enzymes make it easier for a reaction to start by lowering the energy needed, so it happens faster.","They raise the activation energy","Raising it would slow the reaction down. That's backwards.","They get used up in the reaction","Enzymes are reusable. They come out of the reaction unchanged.","They work the same at any temperature or pH","Enzymes have an ideal (optimal) range. Too hot or the wrong pH denatures them."],
+[2,"What happens when an enzyme is denatured by high heat?","Its shape changes, so the substrate no longer fits the active site","An enzyme's job depends on its shape, so a changed active site can't bind the substrate, and the enzyme stops working.","It works faster and faster forever","Heat speeds enzymes up only until the optimal temperature. Past that, they denature and stop.","It gains more active sites","Denaturing destroys the shape. It doesn't add active sites.","It turns into a carbohydrate","Denaturing changes a protein's shape, not what kind of molecule it is."],
+[2,"Water is a polar molecule. This means:","It has a slightly negative end and a slightly positive end","Oxygen pulls electrons more strongly, so the O side is slightly negative and the H sides are slightly positive.","It has an overall positive charge","Water is neutral overall. The charges are just unevenly spread out.","It can't dissolve anything","Because it's polar, water dissolves many substances. It's called the universal solvent.","It's held together by ionic bonds","Within a water molecule the bonds are covalent. Between molecules there are hydrogen bonds."],
+[2,"Water molecules sticking to EACH OTHER is called:","Cohesion","Cohesion is attraction between like molecules (water to water), and it causes surface tension.","Adhesion","Adhesion is water sticking to a different substance, like the inside of a plant tube.","Polarity","Polarity is the uneven charge that causes cohesion, not the sticking itself.","Diffusion","Diffusion is particles spreading from high to low concentration."],
+[2,"Which element is found in every organic molecule?","Carbon","Organic molecules are carbon-based, because carbon can form 4 bonds and build long chains and rings.","Nitrogen","Nitrogen is in proteins and nucleic acids, but most carbs and lipids don't have it.","Phosphorus","Phosphorus is in nucleic acids and phospholipids, not in every organic molecule.","Sodium","Sodium is a mineral ion, not the backbone of organic molecules."],
+[2,"A solution with a pH of 3 is:","Acidic","Anything below 7 is acidic, and the lower the number, the stronger the acid.","Basic","Bases are above 7.","Neutral","Only pH 7, like pure water, is neutral.","A buffer","A buffer is a substance that resists changes in pH, not a pH value."],
+[3,"What do prokaryotic cells NOT have?","A nucleus","“Pro” means before and “karyon” means nucleus. Prokaryotes like bacteria keep their DNA loose in the cytoplasm.","DNA","All cells have DNA. Prokaryotes just don't wrap it in a nucleus.","Ribosomes","All cells have ribosomes because all cells make proteins.","A cell membrane","Every cell has a cell membrane."],
+[3,"Which organelle carries out cellular respiration to make most of the cell's ATP?","Mitochondria","The mitochondria are the cell's powerhouse: they break down glucose to make ATP.","Chloroplast","Chloroplasts do photosynthesis, capturing light to make glucose.","Ribosome","Ribosomes build proteins.","Golgi apparatus","The Golgi modifies, packages and ships proteins."],
+[3,"Which structure do plant cells have that animal cells don't?","Cell wall","Plant cells have a rigid cellulose cell wall, plus chloroplasts and a large central vacuole.","Mitochondria","Both plant and animal cells have mitochondria, because plants respire too.","Cell membrane","Both have a cell membrane. In plants it sits just inside the wall.","Ribosomes","Both have ribosomes."],
+[3,"A red blood cell is placed in very salty (hypertonic) water. What happens?","Water leaves the cell, and the cell shrinks","Water moves by osmosis toward the higher solute concentration, which is outside the cell, so the cell shrivels.","Water enters, and the cell swells","That happens in a hypotonic solution, where there's less solute outside.","Nothing, because there's no net movement","That's an isotonic solution, where concentrations are equal.","Salt is pumped in, and the cell bursts","Osmosis is about water moving, not salt being pumped in."],
+[3,"Diffusion is the movement of particles:","From high to low concentration, without using energy","Diffusion is passive: particles naturally spread out down their concentration gradient.","From low to high concentration","Moving against the gradient is active transport, which needs energy.","Using ATP to power a pump","Using ATP makes it active transport, not diffusion.","Of water only","Water diffusing across a membrane has its own name, osmosis. Diffusion applies to any particle."],
+[3,"Active transport requires:","Energy (ATP)","Moving molecules from low to high concentration (against the gradient) costs energy, usually ATP powering protein pumps.","Nothing, because it happens on its own","That describes passive transport.","Molecules moving down their gradient","Moving down the gradient is passive transport.","A cell wall","Active transport happens at the cell membrane in all cells, not just ones with walls."],
+[3,"The cell membrane is mainly made of:","A phospholipid bilayer","Two layers of phospholipids, with heads facing water and tails facing in, form a flexible barrier with proteins embedded in it.","Cellulose","Cellulose makes up the plant cell wall, not the membrane.","A single layer of protein","Proteins are embedded in the membrane, but the base structure is a double layer of phospholipids.","DNA","DNA is genetic material in the nucleus, not part of the membrane."],
+[3,"Which statement is part of the cell theory?","All cells come from pre-existing cells","Cell theory says: all living things are made of cells, cells are the basic unit of life, and all cells come from existing cells.","All cells have a nucleus","Prokaryotes like bacteria have no nucleus.","Cells can form from nonliving matter","That's spontaneous generation, which was disproved. Cells come only from other cells.","Only animals are made of cells","All living things, including plants, fungi and bacteria, are made of cells."],
+[4,"What are the reactants (inputs) of photosynthesis?","Carbon dioxide, water and light energy","6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Plants take in CO₂ and water and use sunlight.","Glucose and oxygen","Those are the products of photosynthesis, and they're the reactants of cellular respiration.","ATP and glucose","Glucose is made by photosynthesis, not used as an input.","Oxygen and water","Oxygen is released by photosynthesis, not taken in."],
+[4,"Where does photosynthesis take place?","In the chloroplasts","Chloroplasts contain chlorophyll, which captures light energy.","In the mitochondria","Mitochondria do cellular respiration.","In the nucleus","The nucleus holds DNA and controls the cell.","In the cell wall","The cell wall gives support and has no role in photosynthesis."],
+[4,"What are the products of aerobic cellular respiration?","Carbon dioxide, water and ATP","C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP. Glucose is broken down to release usable energy.","Glucose and oxygen","Those are the reactants (inputs) of respiration.","Light and carbon dioxide","Light is an input for photosynthesis, not a product of respiration.","Only lactic acid","Lactic acid comes from fermentation, which happens without oxygen."],
+[4,"How does ATP release energy?","A phosphate group is broken off (ATP → ADP)","Breaking the bond to the third phosphate releases energy the cell can use right away.","A phosphate group is added","Adding a phosphate (ADP → ATP) stores energy. That's the reverse.","It is stored for years like fat","ATP is short-term energy. Fats are the long-term storage.","It gets converted into DNA","ATP is related to nucleotides, but it isn't turned into DNA to release energy."],
+[4,"When oxygen is NOT available, many cells:","Use glycolysis plus fermentation and make only a little ATP","Without oxygen, glycolysis still makes 2 ATP, and fermentation (lactic acid or alcohol) keeps it running.","Make more ATP than usual","Anaerobic pathways make far less ATP (about 2 vs about 36).","Stop making energy completely","Glycolysis doesn't need oxygen, so some ATP is still made.","Switch to photosynthesis","Animal cells can't photosynthesize, and photosynthesis doesn't replace respiration."],
+[4,"What is the correct order of the stages of cellular respiration?","Glycolysis → Krebs cycle → electron transport chain","Glycolysis splits glucose in the cytoplasm, then the Krebs cycle and ETC happen in the mitochondria. The ETC makes the most ATP.","Krebs cycle → glycolysis → electron transport chain","Glycolysis must come first. It makes the pyruvate the Krebs cycle needs.","Electron transport chain → Krebs cycle → glycolysis","That's reversed. The ETC is last and uses electrons from the earlier steps.","Glycolysis → electron transport chain → Krebs cycle","The Krebs cycle supplies the electron carriers (NADH, FADH₂) that the ETC uses, so it comes first."],
+[4,"Why do most leaves look green?","Chlorophyll reflects green light","Chlorophyll absorbs mostly red and blue light and reflects green, so green is what reaches your eyes.","Chlorophyll absorbs green light","If it absorbed green, you wouldn't see green. We see the color that's reflected.","Leaves are full of glucose","Glucose is colorless.","Green light gives the most energy","Green is the light the plant uses least, which is why it bounces off."],
+[4,"How are photosynthesis and cellular respiration related?","The products of one are the reactants of the other","Photosynthesis makes glucose and O₂, which respiration uses. Respiration makes CO₂ and H₂O, which photosynthesis uses.","Only plants do respiration","Plants and animals both do cellular respiration. Plants also do photosynthesis.","Both happen only in the mitochondria","Photosynthesis happens in chloroplasts.","Photosynthesis releases energy from glucose","That's backwards: photosynthesis stores energy in glucose, and respiration releases it."],
+[5,"What does mitosis produce?","2 genetically identical diploid cells","Mitosis copies a body cell exactly, for growth and repair.","4 haploid cells","That's meiosis, which makes gametes.","2 cells with different DNA","Mitosis daughter cells are identical. Variation comes from meiosis.","1 larger cell","Mitosis divides one cell into two. It doesn't just make one bigger."],
+[5,"What is the correct order of the phases of mitosis?","Prophase, metaphase, anaphase, telophase","Remember PMAT: chromosomes condense, line up in the Middle, move Apart, then Two nuclei form.","Metaphase, prophase, anaphase, telophase","Chromosomes must condense (prophase) before they can line up.","Prophase, anaphase, metaphase, telophase","Chromosomes line up (metaphase) before they're pulled apart (anaphase).","Interphase, prophase, telophase, anaphase","Interphase isn't part of mitosis, and telophase is always last."],
+[5,"During which phase do chromosomes line up across the middle of the cell?","Metaphase","Metaphase means middle: chromosomes line up on the equator.","Anaphase","In anaphase the sister chromatids are pulled apart toward the poles.","Prophase","In prophase chromosomes condense and the nuclear envelope breaks down.","Telophase","In telophase new nuclei form at each end."],
+[5,"Which base pairs are correct in DNA?","A–T and G–C","In DNA, adenine pairs with thymine and guanine pairs with cytosine.","A–U and G–C","Uracil (U) is only in RNA. In DNA, A pairs with T.","A–G and T–C","A and G are both large bases (purines). Each pair needs one large and one small base.","A–C and G–T","Those bases don't form the right hydrogen bonds. Remember: “Apples in Trees, Car in Garage.”"],
+[5,"What is the complementary DNA strand for A T G C C A?","T A C G G T","Swap each base for its partner: A→T, T→A, G→C, C→G.","U A C G G U","That's the mRNA (transcription) version. DNA uses T, not U.","A T G C C A","That's just the same strand copied, not its complement.","T A G C C T","Check each base: G pairs with C and C pairs with G, so the middle should be C G G."],
+[5,"When is DNA copied (replicated)?","The S phase of interphase","DNA is copied during the S (synthesis) phase, before mitosis begins.","During mitosis","Mitosis separates DNA that was already copied in interphase.","During cytokinesis","Cytokinesis splits the cytoplasm at the very end.","During G1 phase","G1 is a growth phase. Copying happens in S."],
+[5,"What is the purpose of meiosis?","To make gametes (sex cells) with half the chromosomes","Meiosis makes 4 genetically different haploid cells (sperm or eggs), so fertilization restores the full number.","To repair damaged tissue","Repair uses mitosis.","To make identical body cells for growth","That's mitosis.","To copy DNA","DNA is copied in the S phase, before division."],
+[5,"What happens during transcription?","DNA is used as a template to make mRNA","Transcription happens in the nucleus: DNA's code is rewritten as mRNA.","mRNA is read to build a protein","That's translation, which happens at the ribosome.","DNA makes an exact copy of itself","That's DNA replication.","The cell splits into two","That's cytokinesis or cell division."],
+[5,"Uncontrolled cell division that forms tumors is called:","Cancer","Cancer happens when mutations break the controls on the cell cycle, so cells divide without stopping.","Meiosis","Meiosis is the normal process for making gametes.","Apoptosis","Apoptosis is programmed cell death, the opposite of uncontrolled growth.","Cytokinesis","Cytokinesis is the normal splitting of the cytoplasm."]
+],alg:[
+[1,"Evaluate: 3 + 4 × 2²","19","Use order of operations (PEMDAS): exponent first, 2² = 4. Multiply next, 4 × 4 = 16. Add last, 3 + 16 = 19.","28","You added 3 + 4 first. Multiplication comes before addition.","67","You multiplied 4 × 2 before doing the exponent. Exponents come before multiplication.","11","You treated 2² as 2. An exponent means multiply the base by itself: 2² = 2 × 2 = 4."],
+[1,"Simplify: 5x + 3 − 2x + 7","3x + 10","Combine like terms: 5x − 2x = 3x and 3 + 7 = 10.","13x","You combined x-terms with constants. 3 and 7 aren't x-terms, so they stay separate.","7x + 10","The minus sign belongs to the 2x, so you subtract: 5x − 2x = 3x.","3x + 4","The 7 is positive (+7), so 3 + 7 = 10."],
+[1,"Simplify: −2(x − 4)","−2x + 8","Distribute −2 to both terms: −2·x = −2x and −2·(−4) = +8.","−2x − 8","A negative times a negative is positive: −2 × −4 = +8.","−2x − 4","You only multiplied the first term. −2 must multiply the −4 too.","2x + 8","−2 times x is −2x, so the negative sign stays."],
+[1,"Which number is irrational?","√2","√2 = 1.41421…, which never ends or repeats, so it can't be written as a fraction.","√9","√9 = 3, a whole number, so it's rational.","0.75","0.75 = 3/4, a fraction, so it's rational.","−4/5","Any fraction of integers is rational, including negative ones."],
+[1,"Which property is shown: 3(a + b) = 3a + 3b?","Distributive property","The 3 is distributed (multiplied) to each term inside the parentheses.","Commutative property","Commutative means changing the order: a + b = b + a.","Associative property","Associative means changing the grouping: (a + b) + c = a + (b + c).","Identity property","Identity means adding 0 or multiplying by 1 leaves a number unchanged."],
+[1,"Evaluate 2x² − 3x when x = −2","14","(−2)² = 4, so 2·4 = 8. Then −3·(−2) = +6. 8 + 6 = 14.","2","You did 8 − 6. But −3 × (−2) = +6, so you add it.","−2","(−2)² is +4, not −4, because a negative times a negative is positive.","22","You squared 2x. Only x is squared: 2·(−2)², not (2·−2)²."],
+[1,"Translate: “five less than twice a number n”","2n − 5","“Twice a number” is 2n. “Five less than” it means subtract 5 from it: 2n − 5.","5 − 2n","“Less than” flips the order: you take 5 away from 2n, not 2n away from 5.","2(n − 5)","Only the 5 is subtracted from 2n. Nothing says to subtract before doubling.","2n + 5","“Less than” means subtract, not add."],
+[1,"Evaluate: |−7| − |3|","4","Absolute value is distance from 0, so it's always non-negative: |−7| = 7 and |3| = 3. 7 − 3 = 4.","−10","|−7| is 7, not −7. Absolute value makes it positive.","10","There's a minus sign between them, so subtract: 7 − 3.","−4","|−7| = 7, and 7 − 3 is positive 4."],
+[2,"Solve: 3x + 5 = 20","x = 5","Subtract 5 from both sides to get 3x = 15. Then divide by 3 to get x = 5.","x = 25/3","You added 5. To undo +5, subtract 5 from both sides.","x = 15","You stopped at 3x = 15. Divide both sides by 3 to finish.","x = 45","To undo × 3, divide by 3. Don't multiply."],
+[2,"Solve: 2(x − 3) = 10","x = 8","Distribute: 2x − 6 = 10. Add 6: 2x = 16. Divide by 2: x = 8. (Or divide both sides by 2 first: x − 3 = 5, so x = 8.)","x = 6.5","You wrote 2x − 3. The 2 multiplies the 3 too, so it's 2x − 6.","x = 2","After 2x − 6 = 10, add 6 to both sides. Don't subtract.","x = 13","If you divide by 2 first, divide BOTH sides: x − 3 = 5, not x − 3 = 10."],
+[2,"Solve: 5x − 2 = 3x + 8","x = 5","Subtract 3x from both sides: 2x − 2 = 8. Add 2: 2x = 10. Divide: x = 5.","x = 10","You got 2x = 10 but didn't divide by 2.","x = 3","To undo −2, add 2: 8 + 2 = 10, not 8 − 2.","x = 3/4","To move 3x, subtract it from both sides (5x − 3x = 2x). Don't add."],
+[2,"Solve: x/4 = −3","x = −12","x is divided by 4, so multiply both sides by 4: x = −3 × 4 = −12.","x = −3/4","You divided by 4 again. To undo division, multiply.","x = 12","A negative times a positive is negative: −3 × 4 = −12.","x = −7","Dividing by 4 is undone by multiplying, not subtracting."],
+[2,"Solve P = 2l + 2w for w","w = (P − 2l) / 2","Subtract 2l from both sides: P − 2l = 2w. Divide everything by 2.","w = P − 2l","You still need to divide by 2, because 2w is not w.","w = P/2 − 2l","When you divide by 2, divide every term: (P − 2l)/2 = P/2 − l, not P/2 − 2l.","w = (P + 2l) / 2","To move +2l, subtract it. Don't add."],
+[2,"How many solutions does 4x + 3 = 4x + 7 have?","No solution","Subtract 4x from both sides and you get 3 = 7, which is never true. So there's no solution.","Infinitely many","Infinitely many happens when you end with something always true, like 3 = 3.","One solution, x = 0","x = 0 gives 3 = 7, which is false.","One solution, x = 4","When the x-terms cancel and leave a false statement, no x works."],
+[2,"How many solutions does 3(x + 2) = 3x + 6 have?","Infinitely many","Distribute: 3x + 6 = 3x + 6. Both sides are identical, so every x works.","No solution","No solution happens when you get a false statement like 6 = 8. Here you get 6 = 6, which is true.","One solution, x = 2","Any number works here, not just 2. Try x = 100: both sides equal 306.","One solution, x = 0","x = 0 works, but so does every other number."],
+[2,"Solve the proportion: 3/x = 6/10","x = 5","Cross-multiply: 3 × 10 = 6 × x, so 30 = 6x and x = 5.","x = 20","You cross-multiplied the wrong pairs. Multiply diagonally: 3·10 and 6·x.","x = 2","Check: 3/2 = 1.5, but 6/10 = 0.6. They're not equal.","x = 1.8","You computed 3·6/10. Cross-multiply instead: 30 = 6x."],
+[3,"Solve: −2x > 8","x < −4","Divide both sides by −2. When you multiply or divide an inequality by a negative, FLIP the sign.","x > −4","You forgot to flip the sign when dividing by a negative.","x < 4","8 ÷ (−2) = −4, so the answer is negative.","x > 4","Two errors: the sign must flip, and 8 ÷ (−2) is −4."],
+[3,"How do you graph x ≥ 3 on a number line?","Closed (filled) circle at 3, shaded to the right","≥ includes 3, so use a closed dot. “Greater” means numbers to the right.","Open circle at 3, shaded right","Open circles are for > or < (not included). ≥ includes 3, so it's closed.","Closed circle at 3, shaded left","Shading left shows numbers less than 3. Use right for greater.","Open circle at 3, shaded left","That graphs x < 3, the opposite."],
+[3,"Solve: 3x − 4 ≤ 11","x ≤ 5","Add 4: 3x ≤ 15. Divide by positive 3, which needs no flip: x ≤ 5.","x ≥ 5","You only flip the sign when multiplying or dividing by a NEGATIVE. 3 is positive.","x ≤ 7/3","To undo −4, add 4 (11 + 4 = 15). Don't subtract.","x ≤ 15","You need to divide both sides by 3."],
+[3,"Write as an inequality: “You must be at least 18 years old.”","a ≥ 18","“At least 18” means 18 or more, so it includes 18.","a > 18","> leaves out 18, but an 18-year-old counts. “At least” includes the number.","a ≤ 18","≤ means “at most,” the opposite.","a < 18","That means under 18."],
+[3,"Solve: −3 < x + 2 < 5","−5 < x < 3","Subtract 2 from ALL three parts: −3 − 2 < x < 5 − 2.","−1 < x < 7","You added 2. To undo +2, subtract.","−5 < x < 5","Subtract 2 from every part, including the 5.","−3 < x < 3","Subtract 2 from the left side too: −3 − 2 = −5."],
+[3,"Which graph shows “x < −1 OR x > 4”?","Two rays pointing away from each other: left from −1 and right from 4","“Or” means either piece works, so you shade both outer directions with open circles.","A segment between −1 and 4","A segment between means “and” (−1 < x < 4), the numbers in the middle.","One ray pointing right from −1","That would be x > −1, which only uses one part.","Closed circles at −1 and 4 with nothing shaded","< and > need open circles, and the solutions must be shaded."],
+[3,"Is x = −2 a solution of 4 − x > 5?","Yes, because 4 − (−2) = 6 and 6 > 5","Subtracting a negative is adding: 4 + 2 = 6, and 6 > 5 is true.","No, because 4 − 2 = 2 and 2 < 5","You dropped the negative sign. 4 − (−2) = 4 + 2 = 6.","No, because 6 is not greater than 5","6 is greater than 5, so the statement is true.","No, because negative numbers can't be solutions","Negatives can absolutely be solutions. Just plug them in and check."],
+[3,"Solve: |x| < 4","−4 < x < 4","|x| < 4 means x is within 4 units of 0, so it falls between −4 and 4.","x < 4","That misses the negative side. For example, x = −10 is less than 4, but |−10| = 10 isn't less than 4.","x < −4 or x > 4","That's the answer for |x| > 4, the outside region.","x = 4 or x = −4","That solves the equation |x| = 4, not the inequality."],
+[4,"Which relation is a function?","{(1, 2), (2, 3), (3, 4)}","In a function, each input (x) has exactly one output. Here no x repeats.","{(2, 5), (2, 6), (3, 7)}","x = 2 goes to two different outputs (5 and 6), so it's not a function.","{(4, 1), (5, 1), (4, 2)}","x = 4 repeats with different outputs. (Repeated y-values are fine. Repeated x-values with different y's are not.)","The vertical line x = 3","A vertical line fails the vertical line test because one x has infinitely many y-values."],
+[4,"If f(x) = 3x − 7, what is f(4)?","5","Replace x with 4: 3(4) − 7 = 12 − 7 = 5.","−5","12 − 7 is positive 5.","11/3","You solved 3x − 7 = 4. But f(4) means plug in x = 4.","19","The function says − 7, so subtract it: 12 − 7."],
+[4,"Find the slope through (2, 3) and (6, 11)","2","Slope = rise/run = (11 − 3)/(6 − 2) = 8/4 = 2.","1/2","You flipped it. Slope is (change in y)/(change in x), rise over run.","−2","Both differences are positive (8 and 4), so the slope is positive.","7/4","You added coordinates. Slope uses subtraction: (y₂ − y₁)/(x₂ − x₁)."],
+[4,"For y = −4x + 9, what are the slope and y-intercept?","Slope −4, y-intercept 9","In y = mx + b, m is the slope and b is the y-intercept.","Slope 9, y-intercept −4","You swapped them. The number next to x is the slope.","Slope 4, y-intercept 9","Keep the sign: the slope is −4, so the line goes down.","Slope −4, y-intercept −9","b is +9 here, so the line crosses the y-axis at 9."],
+[4,"Which equation has slope 3 and passes through (0, −2)?","y = 3x − 2","(0, −2) is the y-intercept, so b = −2. Use y = mx + b with m = 3.","y = −2x + 3","You swapped slope and intercept.","y = 3x + 2","The intercept is −2, not +2.","y = 3x","This passes through (0, 0), not (0, −2)."],
+[4,"What is the slope of a horizontal line?","0","A horizontal line has no rise: (change in y)/run = 0/run = 0.","Undefined","Undefined slope belongs to vertical lines, where run = 0.","1","Slope 1 rises at 45°. A horizontal line doesn't rise at all.","−1","Slope −1 falls at 45°."],
+[4,"What is the domain of {(−1, 4), (0, 2), (3, 4)}?","{−1, 0, 3}","The domain is the set of inputs, the x-values.","{2, 4}","Those are the y-values. That's the range.","{−1, 0, 2, 3, 4}","You mixed x and y values together. The domain is only x's.","{4, 2, 4}","Those are outputs. Also, sets don't repeat values."],
+[4,"Which line is parallel to y = 2x + 1?","y = 2x − 5","Parallel lines have the SAME slope and different intercepts. Both have slope 2.","y = −½x + 1","That's perpendicular, with a negative reciprocal slope.","y = −2x + 1","Slope −2 is different from 2, so these lines would cross.","y = ½x + 1","Slope ½ is different from 2. Parallel needs the exact same slope."],
+[5,"On a graph, the solution to a system of two linear equations is:","The point where the lines intersect","That point lies on both lines, so it makes both equations true.","The y-intercepts","Each y-intercept is on only one line, unless the lines cross there.","The slopes","Slopes describe steepness. They aren't solutions.","Always the origin (0, 0)","The lines can cross anywhere."],
+[5,"Solve: y = 2x and x + y = 9","(3, 6)","Substitute y = 2x: x + 2x = 9, so 3x = 9 and x = 3. Then y = 2(3) = 6.","(6, 3)","You swapped x and y. Check: y = 2x gives 3 = 12, which is false.","(9, 18)","You set x = 9, but x + y = 9 means they add to 9.","(3, 3)","Once x = 3, plug in to find y: y = 2(3) = 6."],
+[5,"Solve: x + y = 10 and x − y = 4","(7, 3)","Add the equations: 2x = 14, so x = 7. Then 7 + y = 10, so y = 3.","(3, 7)","Check the second equation: 3 − 7 = −4, not 4. Order matters.","(5, 5)","5 − 5 = 0, not 4. A solution must work in BOTH equations.","(14, −4)","You found 2x = 14 but forgot to divide by 2."],
+[5,"Two lines have the same slope but different y-intercepts. How many solutions does the system have?","No solution","Same slope with different intercepts means parallel lines, which never meet.","One solution","One solution needs different slopes so the lines cross once.","Infinitely many","That's when the lines are the SAME line (same slope AND same intercept).","Two solutions","Two straight lines can't cross exactly twice."],
+[5,"How many solutions does y = 3x + 1 and 2y = 6x + 2 have?","Infinitely many","Divide the second equation by 2: y = 3x + 1. It's the same line, so every point on it is a solution.","No solution","They aren't parallel and separate. Simplify the second equation and you'll see it's identical.","One solution","Same slope AND same intercept means the lines overlap completely.","Exactly (0, 1)","(0, 1) works, but so does every other point on the line."],
+[5,"Solve by elimination: 2x + 3y = 12 and 2x − y = 4","(3, 2)","Subtract the second from the first: 3y − (−y) = 4y and 12 − 4 = 8, so y = 2. Then 2x − 2 = 4 gives x = 3.","(0, 4)","3y − (−y) is 4y, not 2y. Subtracting a negative adds.","(2, 3)","You swapped x and y. Check: 2(2) − 3 = 1, not 4.","(2, 0)","(2, 0) satisfies only the second equation. 2(2) + 3(0) = 4, not 12."],
+[5,"Adult tickets cost $8 and child tickets cost $5. You buy 10 tickets for $65. Which system models this?","a + c = 10 and 8a + 5c = 65","One equation counts tickets (a + c = 10) and one counts money (8a + 5c = 65). (Answer: 5 adult and 5 child.)","a + c = 65 and 8a + 5c = 10","You swapped the totals: 10 is the ticket count and $65 is the cost.","8a + 5c = 10 and a + c = 65","The prices go with the money total ($65), not the ticket count.","13(a + c) = 65","Adding the prices (8 + 5) isn't right, because each type has its own price."],
+[5,"Is (2, −1) a solution to 3x + y = 5 and x − y = 3?","Yes, it satisfies both equations","3(2) + (−1) = 5 ✓ and 2 − (−1) = 3 ✓. It works in both.","No, it only satisfies the first","Check the second carefully: 2 − (−1) = 2 + 1 = 3 ✓.","No, it satisfies neither","Plug in: both come out true.","You can't tell without graphing","You can always check by plugging the point into each equation."]
+]};
+
+const F={bio:[
+[1,"Hypothesis","A testable prediction, often “If…then…”"],[1,"Independent variable","The variable you change on purpose (the cause)"],[1,"Dependent variable","The variable you measure. It depends on the independent variable (the effect)"],[1,"Control group","The group with no treatment, used as a baseline for comparison"],[1,"Constants (controlled variables)","Everything kept the same in all groups so the test is fair"],[1,"Theory vs. law","Theory = well-tested explanation of WHY. Law = description of WHAT happens"],[1,"Homeostasis","Keeping stable internal conditions (temperature, water, pH)"],[1,"Characteristics of life","Made of cells, reproduce, DNA, grow and develop, use energy, respond to the environment, homeostasis, evolve"],[1,"Qualitative vs. quantitative","Qualitative = descriptions (color, smell). Quantitative = numbers"],
+[2,"Carbohydrates","Monomer: monosaccharide (glucose). Job: quick energy. Examples: sugar, starch, cellulose"],[2,"Lipids","Made of glycerol + fatty acids. Job: long-term energy, insulation, cell membranes"],[2,"Proteins","Monomer: amino acids. Jobs: enzymes, structure, transport, muscles"],[2,"Nucleic acids","Monomer: nucleotides. Job: store and transmit genetic info (DNA, RNA)"],[2,"Enzyme","A protein catalyst that lowers activation energy and is reusable"],[2,"Active site and substrate","The substrate (reactant) fits into the enzyme's active site like a lock and key"],[2,"Denature","When heat or pH changes a protein's shape so it stops working"],[2,"Cohesion vs. adhesion","Cohesion: water sticks to water. Adhesion: water sticks to other things"],[2,"pH scale","0–6 acid, 7 neutral, 8–14 base. Buffers resist pH change"],
+[3,"Prokaryote vs. eukaryote","Prokaryote: no nucleus or membrane-bound organelles (bacteria). Eukaryote: has a nucleus"],[3,"Nucleus","Holds DNA and controls cell activities"],[3,"Mitochondria","Cellular respiration, makes ATP (the powerhouse)"],[3,"Ribosome","Makes proteins"],[3,"Chloroplast","Photosynthesis (plants only)"],[3,"Golgi apparatus","Modifies, packages and ships proteins"],[3,"Plant-only parts","Cell wall, chloroplasts, large central vacuole"],[3,"Osmosis","Diffusion of water across a membrane"],[3,"Hypertonic / hypotonic / isotonic","Hyper: cell shrinks. Hypo: cell swells. Iso: no change"],[3,"Passive vs. active transport","Passive: high → low, no energy. Active: low → high, needs ATP"],
+[4,"Photosynthesis equation","6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂ (in chloroplasts)"],[4,"Cellular respiration equation","C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP (in mitochondria)"],[4,"ATP","The cell's energy currency. Breaking off a phosphate (ATP → ADP) releases energy"],[4,"Glycolysis","Splits glucose into pyruvate in the cytoplasm. Makes 2 ATP and needs no oxygen"],[4,"Krebs cycle and ETC","Happen in the mitochondria. The ETC makes the most ATP and needs oxygen"],[4,"Fermentation","Anaerobic (no O₂). Lactic acid (muscles) or alcohol (yeast). Little ATP"],[4,"Chlorophyll","Green pigment that absorbs red and blue light and reflects green"],
+[5,"Cell cycle","Interphase (G1, S, G2) → mitosis → cytokinesis"],[5,"PMAT","Prophase (condense), Metaphase (middle), Anaphase (apart), Telophase (two nuclei)"],[5,"Mitosis vs. meiosis","Mitosis: 2 identical diploid body cells. Meiosis: 4 different haploid gametes"],[5,"Base pairing","DNA: A–T, G–C. RNA: A–U, G–C"],[5,"Replication","DNA copies itself during the S phase"],[5,"Transcription","DNA → mRNA, in the nucleus"],[5,"Translation","mRNA → protein, at the ribosome"],[5,"Cancer","Uncontrolled cell division caused by mutations in cell-cycle controls"]
+],alg:[
+[1,"Order of operations","PEMDAS: Parentheses, Exponents, Multiply/Divide (left to right), Add/Subtract (left to right)"],[1,"Like terms","Same variable with the same exponent. Combine their coefficients: 5x − 2x = 3x"],[1,"Distributive property","a(b + c) = ab + ac. Multiply the outside number by EVERY term inside"],[1,"Commutative / associative","Commutative: change the order. Associative: change the grouping"],[1,"Rational vs. irrational","Rational: can be a fraction. Irrational: never-ending, non-repeating (√2, π)"],[1,"Absolute value","Distance from 0, never negative: |−7| = 7"],[1,"Negative rules","neg × neg = pos. neg × pos = neg. Subtracting a negative = adding"],[1,"Key phrases","“less than” flips the order: 5 less than x = x − 5. “twice” = 2×"],
+[2,"Solving equations","Undo operations in reverse order. Do the same thing to both sides"],[2,"Variables on both sides","Move all x-terms to one side first, then the constants"],[2,"No solution","Variables cancel and leave a FALSE statement (3 = 7)"],[2,"Infinitely many solutions","Variables cancel and leave a TRUE statement (6 = 6)"],[2,"Literal equation","Solve for one letter in terms of the others, like w = (P − 2l)/2"],[2,"Proportions","Cross-multiply: a/b = c/d → ad = bc"],[2,"Check your answer","Plug it back into the original equation"],
+[3,"Flip rule","Multiply or divide by a NEGATIVE → flip the inequality sign"],[3,"Open vs. closed circle","Open: < or >. Closed: ≤ or ≥"],[3,"At least / at most","At least: ≥. At most: ≤. More than: >. Less than: <"],[3,"“And” compound","Between two numbers: −5 < x < 3 (a segment)"],[3,"“Or” compound","Two rays going opposite ways: x < −1 or x > 4"],[3,"|x| < a and |x| > a","|x| < a → −a < x < a. |x| > a → x < −a or x > a"],
+[4,"Function","Each input (x) has exactly ONE output (y). Passes the vertical line test"],[4,"Domain / range","Domain = x-values (inputs). Range = y-values (outputs)"],[4,"Slope formula","m = (y₂ − y₁)/(x₂ − x₁) = rise/run"],[4,"Slope-intercept form","y = mx + b. m = slope, b = y-intercept"],[4,"Point-slope form","y − y₁ = m(x − x₁)"],[4,"Special slopes","Horizontal: 0. Vertical: undefined"],[4,"Parallel / perpendicular","Parallel: same slope. Perpendicular: negative reciprocal (2 and −½)"],[4,"Function notation","f(4) means plug in x = 4"],
+[5,"Solution of a system","The point (x, y) that makes BOTH equations true (where the lines cross)"],[5,"Substitution","Solve one equation for a variable, then plug it into the other"],[5,"Elimination","Add or subtract the equations to cancel one variable (multiply first if needed)"],[5,"One solution","Different slopes, so the lines cross once"],[5,"No solution","Same slope, different intercepts (parallel lines)"],[5,"Infinitely many","Same slope AND same intercept (the same line)"],[5,"Word problems","Write one equation for “how many” and one for “how much”"]
+]};
+
+const I={
+flame:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.5 1.5c.7 3.6 4.9 5.4 4.9 11a5.4 5.4 0 0 1-10.8 0c0-2.6 1.3-4.4 2.4-5.8.3 1.9 1.2 3 2.4 3.2-.9-3.2.2-6 1.1-8.4z"/></svg>',
+bolt:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 1.5 4 14h7l-1.5 8.5L20 10h-7z"/></svg>',
+cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3" y="6.5" width="13" height="15" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>',
+quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9"/><circle cx="12" cy="17.2" r=".5"/></svg>',
+test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17.5" rx="2.5"/><path d="M9 4V2.5h6V4M8.5 11.5l2.2 2.2 4.6-4.6M8.5 17.5h7"/></svg>',
+review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V9h-5.5"/></svg>',
+star:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.3 2.9 6 6.6.9-4.8 4.6 1.2 6.6L12 17.3l-5.9 3.1 1.2-6.6-4.8-4.6 6.6-.9z"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="m17 9.5 5 5M22 9.5l-5 5"/></svg>'};
+
+const ART={
+bio:`<svg viewBox="0 0 360 260" aria-label="Animal cell with its organelles labeled"><ellipse cx="180" cy="134" rx="160" ry="112" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="5"/><ellipse cx="180" cy="134" rx="146" ry="99" fill="rgba(255,255,255,.08)"/><circle cx="168" cy="126" r="42" fill="#ffc531" stroke="#1b1400" stroke-width="4"/><circle cx="178" cy="118" r="13" fill="#d99a00"/><g fill="#ff7a1a" stroke="#fff" stroke-width="3"><ellipse cx="262" cy="96" rx="34" ry="17" transform="rotate(-18 262 96)"/><ellipse cx="96" cy="182" rx="30" ry="15" transform="rotate(20 96 182)"/></g><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M236 104c8-10 14 4 22-6s14 4 22-6"/><path d="M73 177c7 8 13-4 20 4s13-4 20 4"/><path d="M226 156c22 2 40 12 48 30M222 170c18 2 32 10 38 24M218 184c12 2 22 8 26 18"/></g><g fill="#fff"><circle cx="110" cy="96" r="5"/><circle cx="124" cy="80" r="4"/><circle cx="246" cy="146" r="4"/><circle cx="148" cy="204" r="5"/><circle cx="208" cy="208" r="4"/><circle cx="96" cy="132" r="4"/></g><g font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#fff"><text x="128" y="190">nucleus</text><text x="196" y="52">mitochondrion</text></g></svg>`,
+alg:`<svg viewBox="0 0 360 260" aria-label="Coordinate graph of two lines crossing at the solution point"><g stroke="rgba(255,255,255,.18)" stroke-width="2">${[...Array(11)].map((_,i)=>`<path d="M${20+i*32} 10V250M20 ${10+i*24}H340"/>`).join('')}</g><path d="M180 10V250M20 130H340" stroke="#fff" stroke-width="4"/><path d="M52 250 308 10" stroke="#ffc531" stroke-width="7" stroke-linecap="round"/><path d="M20 82 340 210" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/><circle cx="215" cy="147" r="13" fill="#ff7a1a" stroke="#fff" stroke-width="4"/><rect x="226" y="22" width="112" height="34" rx="10" fill="#ffc531"/><text x="282" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="18" fill="#1b1400">y = 2x + 1</text><text x="232" y="182" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#fff">solution!</text></svg>`};
+
+const BADGES=[['first','First steps','Finish a quiz or test'],['combo5','On fire','5 right in a row'],['combo10','Unstoppable','10 right in a row'],['perfect','Perfect score','100% on a 10+ test'],['bolt15','Lightning fast','15 right in one round'],['cards','Card master','Know every card in a subject'],['clear','Clean slate','Empty your review list'],['streak3','Hot streak','Study 3 days in a row'],['lv5','Level 5','Earn 800 XP']];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const KEY='studyguide-v1';
+let S={missed:[],known:[],last:{},xp:0,days:[],badges:[],sound:true};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S={...S,...r}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const mk=s=>Q[s].map((r,i)=>({id:s+'q'+i,s,u:r[0],q:r[1],e:r[3],opts:[{t:r[2],ok:1},{t:r[4],w:r[5]},{t:r[6],w:r[7]},{t:r[8],w:r[9]}]}));
+const ALLQ={bio:mk('bio'),alg:mk('alg')};
+const ALLF={bio:F.bio.map((r,i)=>({id:'bio'+'f'+i,u:r[0],f:r[1],b:r[2]})),alg:F.alg.map((r,i)=>({id:'alg'+'f'+i,u:r[0],f:r[1],b:r[2]}))};
+
+let subj='bio',units=new Set([1,2,3,4,5]),view='home',sess=null,timer=0;
+const pool=()=>ALLQ[subj].filter(q=>units.has(q.u));
+const missedPool=()=>ALLQ[subj].filter(q=>S.missed.includes(q.id));
+const lv=()=>Math.floor(S.xp/200)+1;
+const unitPct=(s,u)=>{const qq=ALLQ[s].filter(q=>q.u===u);return Math.round(qq.filter(q=>S.last[q.id]===1).length/qq.length*100)};
+const subjPct=s=>{const qq=ALLQ[s];return Math.round(qq.filter(q=>S.last[q.id]===1).length/qq.length*100)};
+function streak(){const set=new Set(S.days),d=new Date();let n=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);while(set.has(fmt(d))){n++;d.setDate(d.getDate()-1)}return n}
+function ring(p,sz,w,txt){const r=(sz-w)/2,c=2*Math.PI*r;return `<svg class="${sz>100?'bigring':'ring'}" viewBox="0 0 ${sz} ${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--sub)" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" opacity="${p?1:0}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central">${txt}</text></svg>`}
+
+/* sound, confetti, toasts */
+let ac=null;
+function sfx(k){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const seq={ok:[660,990],no:[240,180],lvl:[523,659,784,1047],tick:[740],flip:[520]}[k];seq.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type=k==='no'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==='no'?.05:.13,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+const cv=$('#fx'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let parts=[],raf=0;
+function boom(n){if(RM)return;cv.width=innerWidth;cv.height=innerHeight;const cols=['#ffc531','#18a957','#2f6bff','#ff4b55','#ff7a1a','#ffffff'];for(let i=0;i<n;i++)parts.push({x:innerWidth*(.3+Math.random()*.4),y:innerHeight*.3,vx:(Math.random()-.5)*16,vy:-Math.random()*15-4,r:Math.random()*7+5,c:cols[i%6],a:Math.random()*6,l:0});if(!raf)raf=requestAnimationFrame(step)}
+function step(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l<140&&p.y<cv.height+30);for(const p of parts){p.l++;p.vy+=.42;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=.18;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}raf=parts.length?requestAnimationFrame(step):0}
+let tt=0;function toast(m){const t=$('#toast');t.innerHTML=I.star+'<span></span>';t.querySelector('span').textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)}
+function pop(txt){const a=$('#c-xp').getBoundingClientRect(),e=document.createElement('span');e.className='pop';e.textContent=txt;e.style.left=(a.left)+'px';e.style.top=(a.bottom+2)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),950)}
+function markDay(){const d=fmt(new Date());if(!S.days.includes(d)){S.days.push(d);S.days=S.days.slice(-90)}if(streak()>=3)award('streak3')}
+function gain(n){if(n<=0)return;const b=lv();S.xp+=n;markDay();save();pop('+'+n+' XP');if(lv()>b){setTimeout(()=>{toast('Level up! You reached level '+lv());sfx('lvl');boom(140)},300);if(lv()>=5)award('lv5')}stats()}
+function award(id){if(S.badges.includes(id))return;S.badges.push(id);save();const b=BADGES.find(x=>x[0]===id);setTimeout(()=>{toast('Badge unlocked: '+b[1]);sfx('lvl')},700)}
+
+function stats(){
+  $('#c-streak').innerHTML=I.flame+'<b>'+streak()+'</b>';
+  $('#c-xp').innerHTML=I.bolt+'<b>'+S.xp+'</b>';
+  $('#c-lv').innerHTML='<b>Lv '+lv()+'</b>';
+  $('#snd').innerHTML=S.sound?I.on:I.off;
+}
+function show(v){clearInterval(timer);view=v;render();window.scrollTo(0,0)}
+function render(){document.body.className=subj;stats();({home,cards,play,setup,results,bolt})[view]()}
+
+/* home */
+function home(){
+  const all=units.size===5,mc=missedPool().length,xi=S.xp%200,name=subj==='bio'?'Biology 1':'Algebra 1';
+  const modes=[['cards','Flashcards','Flip, learn, mark what you know','var(--acc)',I.cards,''],['quiz','Quiz','Instant feedback on every answer','var(--sub)',I.quiz,''],['bolt','Lightning round','60 seconds, build combos for bonus XP','var(--hot)',I.bolt,''],['setup','Practice test','No hints, a score at the end','#1fa5c2',I.test,''],['review','Review missed','Fix the ones you got wrong','var(--bad)',I.review,mc?`<span class="n">${mc}</span>`:'']];
+  $('#app').innerHTML=`<section class="hero"><div class="in">
+  <div class="seg" role="group" aria-label="Subject"><button data-s="bio" aria-pressed="${subj==='bio'}">Biology 1</button><button data-s="alg" aria-pressed="${subj==='alg'}">Algebra 1</button></div>
+  <div class="hg"><div><p class="kick">Exam prep · Units 1–5</p><h1>${name}</h1>
+  <p class="lead">${subjPct(subj)}% mastered · ${mc} to review</p>
+  <div class="lvl"><span>Lv ${lv()}</span><div class="t"><i style="width:${xi/2}%"></i></div><span>${xi}/200 XP</span></div>
+  <button class="cta" data-go="quiz">${I.bolt.replace('<svg','<svg width="20" height="20"')}Start quiz</button></div>
+  <div class="art">${ART[subj]}</div></div></div></section>
+  <section class="in sec"><h2>Units <small><button class="ab" id="allu">${all?'Studying all units':'Select all units'}</button></small></h2>
+  <div class="ug">${UNITS[subj].map((n,i)=>`<button class="ut" data-u="${i+1}" aria-pressed="${units.has(i+1)}">${ring(unitPct(subj,i+1),58,8,unitPct(subj,i+1)+'%')}<b>Unit ${i+1}</b><span>${esc(n)}</span></button>`).join('')}</div></section>
+  <section class="in sec"><h2>Study modes</h2><div class="mg">${modes.map(m=>`<button class="mt" data-go="${m[0]}"><span class="ic" style="background:${m[3]}">${m[4]}</span><span><b>${m[1]}</b><span>${m[2]}</span></span>${m[5]}</button>`).join('')}</div></section>
+  <section class="in sec"><h2>Badges <small>${S.badges.length}/${BADGES.length}</small></h2><div class="bg">${BADGES.map(b=>`<div class="bd ${S.badges.includes(b[0])?'':'off'}"><div class="md">${I.star}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div></section>
+  <p class="in foot">Units follow a typical Biology 1 and Algebra 1 course, so your class's numbering may be a little different. Progress saves in this browser only. Keyboard: 1–4 answer, Enter continue, Space flip, Esc home. <button class="ab" id="rst">Reset progress</button></p>`;
+  const A=$('#app');
+  A.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{subj=b.dataset.s;units=new Set([1,2,3,4,5]);render()});
+  A.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const n=+b.dataset.u;if(units.size===5)units=new Set([n]);else{units.has(n)?units.delete(n):units.add(n);if(!units.size)units=new Set([1,2,3,4,5])}sfx('tick');render()});
+  $('#allu').onclick=()=>{units=new Set([1,2,3,4,5]);render()};
+  A.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>start(b.dataset.go));
+  $('#rst').onclick=()=>{const r=$('#rst');if(r.dataset.c){S={missed:[],known:[],last:{},xp:0,days:[],badges:[],sound:S.sound};save();render()}else{r.dataset.c=1;r.textContent='Tap again to erase all progress'}};
+}
+function start(k){
+  if(k==='cards'){sess={deck:shuf(ALLF[subj].filter(c=>units.has(c.u))),i:0,flip:false,only:false};return show('cards')}
+  if(k==='setup')return show('setup');
+  if(k==='bolt'){const d=shuf(pool()).map(q=>({...q,opts:shuf(q.opts)}));sess={kind:'bolt',deck:d,i:0,ans:[],combo:0,best:0,xp:0,score:0,end:Date.now()+60000,lock:false,fj:null};show('bolt');timer=setInterval(tick,100);return}
+  const d=k==='review'?missedPool():pool();
+  begin(k,d);
+}
+function begin(k,d,n){sess={kind:k,deck:shuf(d).slice(0,n||d.length).map(q=>({...q,opts:shuf(q.opts)})),i:0,picked:null,ans:[],combo:0,best:0,xp:0};show('play')}
+
+/* flashcards */
+function cards(){
+  const s=sess,d=s.only?s.deck.filter(c=>!S.known.includes(c.id)):s.deck;
+  const tot=ALLF[subj].filter(c=>units.has(c.u)),k=tot.filter(c=>S.known.includes(c.id)).length;
+  if(!d.length){$('#app').innerHTML=`<div class="empty">${ring(100,120,12,'✓')}<h1>Every card is known!</h1><p>Nice work. Go through them all again, or test yourself with a quiz.</p><div class="row"><button class="cta g" id="ag">Study all again</button><button class="cta ghost" id="hm">Home</button></div></div>`;$('#ag').onclick=()=>{s.only=false;s.i=0;render()};$('#hm').onclick=()=>show('home');return}
+  if(s.i>=d.length)s.i=0;
+  const c=d[s.i];
+  $('#app').innerHTML=`<div class="play" style="padding-bottom:40px"><div class="pt"><button class="x" id="quit" aria-label="Back home">${I.x}</button><div class="pb"><i style="width:${(s.i+1)/d.length*100}%"></i></div><span class="cb" style="color:var(--sub)">${k}/${tot.length}</span></div>
+  <div class="fcw"><button class="fc ${s.flip?'on':''}" id="flip" aria-label="Flip card"><span class="f fr"><small>Unit ${c.u} · card ${s.i+1} of ${d.length}</small>${esc(c.f)}<small style="margin:16px 0 0">Tap to flip</small></span><span class="f bk"><small>${esc(c.f)}</small>${esc(c.b)}</span></button></div>
+  <div class="row"><button class="cta" style="background:var(--bad);color:#fff;box-shadow:0 5px 0 var(--badd)" id="lrn">Still learning</button><button class="cta" style="background:var(--ok);color:#fff;box-shadow:0 5px 0 var(--okd)" id="got">${I.check.replace('<svg','<svg width="22" height="22"')}Got it</button></div>
+  <div class="sm"><button id="prev">Back a card</button><button id="shf">Shuffle</button><button id="only" aria-pressed="${s.only}">Only still learning</button></div></div>`;
+  const next=()=>{s.i=(s.i+1)%d.length;s.flip=false;render()};
+  $('#flip').onclick=()=>{s.flip=!s.flip;$('#flip').classList.toggle('on',s.flip);sfx('flip')};
+  $('#got').onclick=()=>{if(!S.known.includes(c.id)){S.known.push(c.id);gain(2);if(ALLF[subj].every(x=>S.known.includes(x.id)))award('cards')}else markDay();save();sfx('ok');next()};
+  $('#lrn').onclick=()=>{S.known=S.known.filter(x=>x!==c.id);save();next()};
+  $('#prev').onclick=()=>{s.i=(s.i-1+d.length)%d.length;s.flip=false;render()};
+  $('#shf').onclick=()=>{s.deck=shuf(s.deck);s.i=0;s.flip=false;render()};
+  $('#only').onclick=()=>{s.only=!s.only;s.i=0;s.flip=false;render()};
+  $('#quit').onclick=()=>show('home');
+}
+
+/* quiz, review, test */
+const PRAISE=['Nice!','Correct!','You got it!','Awesome!','Exactly right!','Great job!'];
+function play(){
+  const s=sess;
+  if(!s.deck.length){$('#app').innerHTML=`<div class="empty">${ring(100,120,12,'✓')}<h1>${s.kind==='review'?'Nothing to review':'No questions here'}</h1><p>${s.kind==='review'?'Questions you miss land here until you get them right. Go take a quiz!':'Pick at least one unit on the home screen.'}</p><button class="cta g" id="hm">Back home</button></div>`;$('#hm').onclick=()=>show('home');return}
+  if(s.i>=s.deck.length)return finish();
+  const q=s.deck[s.i],p=s.picked,test=s.kind==='test',done=p!==null&&!test;
+  const ops=q.opts.map((o,j)=>{let c='';if(test)c=j===p?'sel':'';else if(done)c=o.ok?'right':j===p?'wrong':'dim';return `<button class="op ${c}" data-j="${j}" ${done?'disabled':''}><kbd>${j+1}</kbd><span>${esc(o.t)}</span></button>`}).join('');
+  let sh='';
+  if(done){const o=q.opts[p],c=q.opts.find(x=>x.ok);
+    sh=o.ok?`<div class="sheet ok"><div class="in"><h3><span class="bub">${I.check}</span>${PRAISE[s.i%PRAISE.length]}<span class="xpf">+${s.lastxp} XP</span></h3><p>${esc(q.e)}</p><button class="cta" id="cont">Continue</button></div></div>`
+    :`<div class="sheet no"><div class="in"><h3><span class="bub">${I.x}</span>Not quite</h3><p><b>Correct answer:</b> ${esc(c.t)}</p><p><b>Why:</b> ${esc(q.e)}</p><p><b>Your mistake:</b> ${esc(o.w)}</p><button class="cta" id="cont">Got it, continue</button></div></div>`}
+  else if(test&&p!==null)sh=`<div class="sheet"><div class="in"><button class="cta g" id="cont">${s.i+1===s.deck.length?'Finish test':'Next question'}</button></div></div>`;
+  $('#app').innerHTML=`<div class="play"><div class="pt"><button class="x" id="quit" aria-label="End session">${I.x}</button><div class="pb"><i style="width:${(s.i+(done?1:0))/s.deck.length*100}%"></i></div>${test?`<span class="cb" style="color:var(--mut)">${s.i+1}/${s.deck.length}</span>`:`<span class="cb ${s.combo?'':'zero'}">${I.flame}${s.combo}</span>`}</div>
+  <span class="tag">${test?'Practice test':s.kind==='review'?'Review':'Quiz'} · Unit ${q.u} · ${esc(UNITS[q.s][q.u-1])}</span>
+  <h2 class="qt">${esc(q.q)}</h2>${ops}</div>${sh}`;
+  $('#app').querySelectorAll('.op').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+  if($('#cont')){$('#cont').onclick=cont;$('#cont').focus({preventScroll:true})}
+  $('#quit').onclick=()=>{if(s.ans.length){s.deck=s.deck.slice(0,s.ans.length);s.i=s.deck.length;s.picked=null;finish()}else show('home')};
+}
+function record(q,o){S.last[q.id]=o.ok?1:0;if(o.ok){if(sess.kind==='review'){S.missed=S.missed.filter(x=>x!==q.id);if(!S.missed.length)award('clear')}}else if(!S.missed.includes(q.id))S.missed.push(q.id)}
+function combo(ok){const s=sess;if(ok){s.combo++;s.best=Math.max(s.best,s.combo);if(s.combo===5){award('combo5');boom(60)}if(s.combo===10){award('combo10');boom(120)}}else s.combo=0}
+function pick(j){
+  const s=sess;if(view!=='play'||s.i>=s.deck.length)return;
+  const q=s.deck[s.i];
+  if(s.kind==='test'){s.picked=j;sfx('tick');return render()}
+  if(s.picked!==null)return;
+  s.picked=j;const o=q.opts[j];
+  s.ans.push({q,o,ok:!!o.ok});record(q,o);combo(!!o.ok);
+  if(o.ok){s.lastxp=(s.kind==='review'?15:10)+Math.min(s.combo-1,5)*2;s.xp+=s.lastxp;gain(s.lastxp);sfx('ok')}else{markDay();save();sfx('no')}
+  save();render();
+}
+function cont(){
+  const s=sess;if(s.picked===null)return;
+  if(s.kind==='test'){const q=s.deck[s.i],o=q.opts[s.picked];s.ans.push({q,o,ok:!!o.ok});record(q,o);combo(!!o.ok);save()}
+  s.i++;s.picked=null;render();window.scrollTo(0,0);
+}
+function finish(){
+  const s=sess;if(s.fin)return show('results');s.fin=1;
+  const n=s.ans.length,r=s.ans.filter(a=>a.ok).length;
+  if(n)award('first');
+  if(s.kind==='test'){s.xp=r*10+(n>=10&&r===n?50:0);gain(s.xp);if(n>=10&&r===n)award('perfect')}
+  if(s.kind==='bolt'){gain(s.xp);if(r>=15)award('bolt15')}
+  if(n>=5&&r/n>=.8){sfx('lvl');setTimeout(()=>boom(170),250)}
+  show('results');
+}
+
+/* lightning */
+function bolt(){
+  const s=sess;
+  if(!s.deck.length){clearInterval(timer);$('#app').innerHTML=`<div class="empty"><h1>No questions here</h1><p>Pick at least one unit first.</p><button class="cta g" id="hm">Back home</button></div>`;$('#hm').onclick=()=>show('home');return}
+  const q=s.deck[s.i%s.deck.length],mult=Math.min(1+Math.floor(s.combo/3),4);
+  const ops=q.opts.map((o,j)=>{let c='';if(s.fj!==null)c=o.ok?'right':j===s.fj?'wrong':'dim';return `<button class="op ${c}" data-j="${j}" ${s.fj!==null?'disabled':''}><kbd>${j+1}</kbd><span>${esc(o.t)}</span></button>`}).join('');
+  $('#app').innerHTML=`<div class="play" style="padding-bottom:40px"><div class="pt"><button class="x" id="quit" aria-label="End round">${I.x}</button><div class="pb time"><i id="tb" style="width:${Math.max(0,(s.end-Date.now())/600)}%"></i></div><span class="cb">${I.bolt}${s.score}</span></div>
+  <span class="tag">Lightning round · Unit ${q.u}</span> <span class="mult">x${mult}</span>
+  <h2 class="qt">${esc(q.q)}</h2>${ops}</div>`;
+  $('#app').querySelectorAll('.op').forEach(b=>b.onclick=()=>pickBolt(+b.dataset.j));
+  $('#quit').onclick=()=>{clearInterval(timer);s.end=0;finish()};
+}
+function pickBolt(j){
+  const s=sess;if(view!=='bolt'||s.lock)return;s.lock=true;
+  const q=s.deck[s.i%s.deck.length],o=q.opts[j],mult=Math.min(1+Math.floor(s.combo/3),4);
+  s.ans.push({q,o,ok:!!o.ok});record(q,o);combo(!!o.ok);save();
+  if(o.ok){s.score+=mult;s.xp+=5*mult;sfx('ok')}else sfx('no');
+  s.fj=j;render();
+  const f=document.createElement('div');f.className='flash';f.style.background=o.ok?'var(--ok)':'var(--bad)';document.body.appendChild(f);setTimeout(()=>f.remove(),460);
+  setTimeout(()=>{if(view!=='bolt')return;s.i++;if(s.i%s.deck.length===0)s.deck=shuf(s.deck);s.fj=null;s.lock=false;render()},o.ok?380:1100);
+}
+function tick(){const s=sess,left=s.end-Date.now(),b=$('#tb');if(b)b.style.width=Math.max(0,left/600)+'%';if(left<=0){clearInterval(timer);finish()}}
+
+/* test setup */
+function setup(){
+  const n=pool().length,opts=[10,20,n].filter((v,i,a)=>v<=n&&a.indexOf(v)===i);let cnt=Math.min(20,n);
+  $('#app').innerHTML=`<div class="empty"><span class="ic" style="display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:24px;background:#1fa5c2;color:#fff">${I.test.replace('<svg','<svg width="46" height="46"')}</span><h1>Practice test</h1><p>No hints until the end. Then you get your score, XP, and a full explanation for every question you missed. ${n} questions are available in the units you picked.</p>
+  <div class="cnt" id="cnt">${opts.map(v=>`<button data-n="${v}" aria-pressed="${v===cnt}">${v===n&&v>20?'All '+v:v+' questions'}</button>`).join('')}</div>
+  <div class="row"><button class="cta g" id="go">Start test</button><button class="cta ghost" id="hm">Home</button></div></div>`;
+  $('#cnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;cnt=+b.dataset.n;[...$('#cnt').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sfx('tick')};
+  $('#go').onclick=()=>begin('test',pool(),cnt);$('#hm').onclick=()=>show('home');
+}
+
+/* results */
+function results(){
+  const s=sess,n=s.ans.length,r=s.ans.filter(a=>a.ok).length,pct=n?Math.round(r/n*100):0;
+  const seen=new Set(),miss=s.ans.filter(a=>!a.ok&&!seen.has(a.q.id)&&seen.add(a.q.id));
+  const t=pct>=90?'Outstanding!':pct>=75?'Great work!':pct>=60?'Getting there!':'Keep pushing!';
+  const sub=pct>=90?"You're ready for this. Keep it fresh with a lightning round.":pct>=75?'Solid score. Clean up the misses below and you\'re set.':pct>=60?'Read through your misses, then run it back.':'Study the flashcards for these units, then try again. You\'ve got this.';
+  const label={quiz:'Quiz',review:'Review',test:'Practice test',bolt:'Lightning round'}[s.kind];
+  $('#app').innerHTML=`<div class="res">${ring(pct,170,16,pct+'%')}<p class="tag">${label} complete</p><h1 style="margin-top:10px">${t}</h1><p class="sub">${sub}</p>
+  <div class="kp"><div class="g"><b>${r}/${n}</b><span>correct</span></div><div class="y"><b>+${s.xp}</b><span>XP earned</span></div><div class="o"><b>${s.kind==='bolt'?s.score:s.best}</b><span>${s.kind==='bolt'?'points':'best combo'}</span></div></div>
+  <div class="row"><button class="cta g" id="ag">Play again</button>${miss.length?'<button class="cta" id="rv">Practice my misses</button>':''}<button class="cta ghost" id="hm">Home</button></div>
+  ${miss.length?`<div class="ms"><h2>What you missed</h2>${miss.map(a=>{const c=a.q.opts.find(x=>x.ok);return `<div class="mi"><span class="tag">Unit ${a.q.u}</span><p class="q">${esc(a.q.q)}</p><p class="yc"><b>You chose:</b> ${esc(a.o.t)}</p><p class="cc"><b>Correct:</b> ${esc(c.t)}</p><p><b>Why:</b> ${esc(a.q.e)}</p><p><b>Your mistake:</b> ${esc(a.o.w)}</p></div>`}).join('')}</div>`:''}</div>`;
+  $('#ag').onclick=()=>start(s.kind==='test'?'setup':s.kind);
+  if($('#rv'))$('#rv').onclick=()=>begin('review',miss.map(a=>ALLQ[a.q.s].find(x=>x.id===a.q.id)));
+  $('#hm').onclick=()=>show('home');
+}
+
+$('#logo').onclick=()=>show('home');
+$('#snd').onclick=()=>{S.sound=!S.sound;save();stats();sfx('tick')};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')return show('home');
+  if(/^[1-4]$/.test(e.key)){if(view==='play')pick(+e.key-1);else if(view==='bolt')pickBolt(+e.key-1);return}
+  if(e.key==='Enter'&&view==='play'&&$('#cont')&&document.activeElement!==$('#cont')){e.preventDefault();cont()}
+  if(e.key===' '&&view==='cards'&&document.activeElement!==$('#flip')){e.preventDefault();$('#flip').click()}
+});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
