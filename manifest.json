@@ -1,7 +1,7 @@
 {
-  "name": "StudyQuest: Biology 1 and Algebra 1",
-  "short_name": "StudyQuest",
-  "description": "Exam prep for Biology 1 and Algebra 1 with flashcards, quizzes, lightning rounds and practice tests.",
+  "name": "Aceify",
+  "short_name": "Aceify",
+  "description": "Game-style study app for grades 6–12: math, science, U.S. history and English, with boss battles, daily challenges and practice tests.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
