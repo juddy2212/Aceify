@@ -507,6 +507,15 @@ textarea.inp{resize:vertical;font-weight:600;line-height:1.4}
 @media(max-width:640px){.mytwo{grid-template-columns:1fr}.mycrd{padding-bottom:10px;border-bottom:2px solid var(--line)}}
 .mydel{width:44px;min-height:46px;color:var(--mut);display:grid;place-items:center;border-radius:12px}.mydel svg{width:20px;height:20px}
 .mynotes{min-height:280px}
+.pf{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:24px;flex-wrap:wrap}
+.pf .av{width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:22px;background:var(--sf2);padding:8px}.pf .av svg,.avb svg{width:100%;height:100%;display:block}
+.pfx{flex:1;min-width:150px}.pfx h1{margin:0;font-size:24px;overflow-wrap:anywhere}.pfx p{margin:2px 0 8px;color:var(--mut);font-weight:700}.pfx small{color:var(--mut);font-weight:700;font-size:12px}.pfx .bar{margin:0 0 4px;max-width:320px}
+.pfb{display:flex;gap:8px}
+.avs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:420px;margin:0 auto}
+@media(max-width:420px){.avs{grid-template-columns:repeat(3,minmax(0,1fr));max-width:260px}}
+.avb{aspect-ratio:1;padding:8px;border-radius:18px;border:3px solid var(--line);background:var(--sf);transition:transform .12s}.avb.on{border-color:var(--pri);background:var(--sf2);transform:scale(1.06)}
+.bkc{min-height:120px;font:600 12px/1.4 ui-monospace,monospace;word-break:break-all}
+.fine{font-size:12px;color:var(--mut);font-weight:700;margin:10px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -792,6 +801,15 @@ window.addEventListener('hashchange',route);
 let wz={sel:null};
 function welcome(){
   applyTheme();document.body.classList.add('focus','onb');
+  if(!wz.named&&!S.name){
+    if(wz.av==null)wz.av=S.av||0;
+    $('#app').innerHTML=`<div class="onbw"><div class="onbh"><h1>Welcome to Aceify</h1><p class="lead">Pick your character and tell us what to call you.</p></div>
+    <div class="avs">${avPick(wz.av)}</div>
+    <label class="mylb" style="max-width:420px;margin:22px auto 0">First name or nickname<input class="inp" id="w-name" maxlength="20" autocomplete="off" placeholder="What should we call you?"></label>
+    <div class="act onba"><button class="btn p big" id="w-go">Continue</button></div><p class="priv">Your name stays on this device. A nickname is fine.</p></div>`;
+    avWire(i=>wz.av=i);
+    const nxt=()=>{S.name=$('#w-name').value.trim().slice(0,20);S.av=wz.av;wz.named=1;save();sfx('select');welcome()};
+    $('#w-go').onclick=nxt;$('#w-name').onkeydown=e=>{if(e.key==='Enter')nxt()};return}
   if(!wz.sel)wz.sel=new Set(S.my.length?S.my:[]);
   const by=uniq(SQ.courses.map(c=>c.subject));
   $('#app').innerHTML=`<div class="onbw"><div class="onbh"><div class="bossrow">${['virus','x','scroll','book','atom'].map((k,i)=>`<span style="animation-delay:${i*.14}s">${bossSVG(k,'mad',['#7c5cc8','#2563eb','#b45309','#db2777','#0891b2'][i])}</span>`).join('')}</div>
@@ -811,7 +829,7 @@ function home(){
   const c=cur(),all=c.q,mc=missedQ().length,weak=unitNames().map((n,i)=>({i:i+1,n,p:pct(uq(i+1))})).sort((a,b)=>a.p-b.p)[0],bw=bossOf(weak.i);
   const dxp=S.dx&&S.dx.d===today()?S.dx.xp:0,sw=c.sorts.find(x=>x.u===weak.i)||c.sorts[0],dd=dailyDone();
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  $('#app').innerHTML=`<div class="ph"><div><h1>${greet}!</h1><p>${esc(cName(c))} · ${esc(cStd(c))}</p></div></div>
+  $('#app').innerHTML=`<div class="ph"><div><h1>${greet}${S.name?', '+esc(S.name):''}!</h1><p>${esc(cName(c))} · ${esc(cStd(c))}</p></div></div>
   <div class="card hero"><div class="tx"><p class="kick">Recommended next</p><h2>Unit ${weak.i}: ${esc(weak.n)}</h2><p>${weak.p}% mastered. Review the notes, then take on the unit boss.</p><div class="row"><a class="btn p" href="#u${weak.i}">${I.play}Study this unit</a><button class="btn" id="h-boss2">Fight ${esc(bw.name)}</button></div></div>
   <div class="pic"><div class="bubble">“Think you can beat me?”</div>${bossSVG(bw.k,'mad',bw.col)}<b>${esc(bw.name)}</b></div></div>
   <div class="card daily ${dd?'done':''}"><span class="gi dc">${I.cal}</span><div><h3>Daily Challenge</h3><p>${dd?`Done for today: ${dd.score}/5. New challenge tomorrow!`:'5 questions, new every day. Same for everyone. Keep your streak alive!'}</p></div>${dd?'<span class="chip t">✓ Complete</span>':'<button class="btn p" id="h-daily">Start</button>'}</div>
@@ -865,10 +883,46 @@ function review(){
 function progress(){
   shell('progress');
   const blk=id=>{const c=COURSES[id];return `<div class="card pc" style="--cc:${c.color}"><div class="pch"><span class="sw" style="background:${c.color}"></span><h2 class="sec" style="margin:0">${esc(cName(c))}</h2><b>${pct(c.q)}%</b></div>${c.units.map((u,i)=>{const p=pct(c.q.filter(q=>q.u===i+1));return `<div class="prow"><span>Unit ${i+1}: ${esc(u.n)}</span><div class="bar"><i style="width:${p}%;background:${c.color}"></i></div><span>${p}%</span></div>`}).join('')}</div>`};
-  $('#app').innerHTML=`<div class="ph"><div><h1>Progress</h1><p>Level ${lv()} · ${S.xp} XP · ${streak()}-day streak</p></div><a class="btn" href="#settings">${I.gear}Settings</a></div>
+  $('#app').innerHTML=`<div class="card pf"><span class="av">${avSVG(S.av)}</span><div class="pfx"><h1>${S.name?esc(S.name):'Your profile'}</h1><p>Level ${lv()} · ${S.xp} XP · ${streak()}-day streak</p><div class="bar"><i style="width:${S.xp%250/2.5}%;background:var(--xp)"></i></div><small>${250-S.xp%250} XP to level ${lv()+1}</small></div>
+  <div class="pfb"><button class="btn" id="p-edit">${S.name?'Edit':'Add your name'}</button><a class="btn" href="#settings" aria-label="Settings">${I.gear}</a></div></div>
   <h2 class="sec">Badges · ${S.badges.length}/${BADGES.length}</h2><div class="badges">${BADGES.map(b=>`<div class="card bd ${S.badges.includes(b[0])?'':'off'}"><div class="m">${I.star}</div>${b[1]}<small>${b[2]}</small></div>`).join('')}</div>
   <h2 class="sec" style="margin-top:24px">My courses</h2>${(S.my.length?S.my:[S.course]).map(blk).join('')}
   <h2 class="sec" style="margin-top:24px">More</h2><div class="card set">${[['review','Review mistakes',missedQ().length?missedQ().length+' to fix in this course':'Questions you miss show up here'],['test','Practice test','Mixed questions with a score at the end'],['library','All courses','Add or switch courses'],['settings','Settings','Sound, vibration, animations and reset']].map(([h,t,d])=>`<a class="srow lnk" href="#${h}"><div><b>${t}</b><small>${d}</small></div>${I.left.replace('<svg','<svg class="chev"')}</a>`).join('')}</div>`;
+  $('#p-edit').onclick=editProfile;
+}
+/* ---------- profile + backup ---------- */
+const AV=[['virus','#7c5cc8'],['x','#2563eb'],['scroll','#b45309'],['book','#db2777'],['atom','#0891b2'],['drop','#f5b84a']];
+const avSVG=i=>{const a=AV[i]||AV[0];return bossSVG(a[0],'mad',a[1])};
+const avPick=sel=>AV.map((a,i)=>`<button type="button" class="avb ${i===sel?'on':''}" data-av="${i}" aria-pressed="${i===sel}" aria-label="Character ${i+1}">${avSVG(i)}</button>`).join('');
+function avWire(set,root){const all=[...(root||document).querySelectorAll('.avb')];all.forEach(b=>b.onclick=()=>{all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});set(+b.dataset.av);sfx('select')})}
+function sheet(html,label){const el=document.createElement('div');el.className='sheet-bg';el.innerHTML=`<div class="sheet card" role="dialog" aria-label="${label}">${html}</div>`;document.body.appendChild(el);
+  const k=e=>{if(!document.body.contains(el))return document.removeEventListener('keydown',k);if(e.key==='Escape'){el.remove();document.removeEventListener('keydown',k)}};document.addEventListener('keydown',k);
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('.sh .x'))el.remove()});return el}
+function editProfile(){
+  let av=S.av||0;
+  const el=sheet(`<div class="sh"><h2>Your profile</h2><button class="x" aria-label="Close">${I.x}</button></div><div class="avs">${avPick(av)}</div>
+  <label class="mylb" style="margin-top:18px">First name or nickname<input class="inp" id="pf-name" maxlength="20" autocomplete="off" value="${esc(S.name||'')}"></label>
+  <div class="row"><button class="btn p" id="pf-ok" style="flex:1">Save</button></div><p class="fine">Stays on this device. A nickname is fine.</p>`,'Your profile');
+  avWire(i=>av=i,el);
+  el.querySelector('#pf-ok').onclick=()=>{S.name=el.querySelector('#pf-name').value.trim().slice(0,20);S.av=av;save();el.remove();toast('Profile saved');route()};
+}
+const B64={to:s=>btoa(unescape(encodeURIComponent(s))),from:s=>decodeURIComponent(escape(atob(s)))};
+function backupSheet(){
+  const code='ACE1.'+B64.to(JSON.stringify(S));
+  const el=sheet(`<div class="sh"><h2>Back up my progress</h2><button class="x" aria-label="Close">${I.x}</button></div><p class="mysub">This code holds your profile, progress and sets. Copy it and keep it somewhere safe, like your notes app. Paste it on another device to pick up where you left off.</p>
+  <textarea class="inp bkc" id="bk-code" readonly aria-label="Backup code">${code}</textarea><div class="row" style="margin-top:12px"><button class="btn p" id="bk-copy" style="flex:1">Copy code</button></div>`,'Back up my progress');
+  const ta=el.querySelector('#bk-code');
+  el.querySelector('#bk-copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e2){}}toast(ok?'Backup code copied':'Select the code and copy it')};
+}
+function restoreSheet(){
+  const el=sheet(`<div class="sh"><h2>Restore from a backup</h2><button class="x" aria-label="Close">${I.x}</button></div><p class="mysub">Paste a backup code from Aceify. This replaces the progress on this device.</p>
+  <textarea class="inp bkc" id="rs-code" placeholder="Paste your code here" aria-label="Backup code"></textarea><div class="row" style="margin-top:12px"><button class="btn p" id="rs-go" style="flex:1">Restore</button></div>`,'Restore from a backup');
+  el.querySelector('#rs-go').onclick=()=>{const b=el.querySelector('#rs-go'),v=el.querySelector('#rs-code').value.trim();let r=null;
+    try{if(v.startsWith('ACE1.'))r=JSON.parse(B64.from(v.slice(5)))}catch(e){}
+    if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.xp!=='number'||!Array.isArray(r.my))return toast('That code did not work. Copy the whole code and try again.');
+    if(!b.dataset.c){b.dataset.c=1;b.textContent='Replace progress on this device';return}
+    try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){return toast('Could not save on this device.')}
+    location.hash='#home';location.reload()};
 }
 function library(){
   shell('library');const by=uniq(SQ.courses.map(c=>c.subject));
@@ -884,11 +938,13 @@ function settings(){
   $('#app').innerHTML=`<a class="back mob" href="#progress">${I.left}Progress</a><div class="ph"><div><h1>Settings</h1></div></div>
   <div class="card set">${row('s-s','Sound effects','Sounds for answers, games and rewards',S.sound!==false)}${row('s-h','Vibration','Small buzz on right and wrong answers (Android)',S.haptics!==false)}${row('s-m','Animations','Confetti and motion effects',S.fx!==false)}</div>
   <div class="card set"><a class="srow lnk" href="#library"><div><b>My courses</b><small>${S.my.map(id=>esc(COURSES[id].name)).join(', ')}</small></div>${I.left.replace('<svg','<svg class="chev"')}</a></div>
+  <div class="card set"><div class="srow"><div><b>Back up my progress</b><small>Get a code to keep your progress safe or move it to another device</small></div><button class="btn" id="s-bk">Back up</button></div><div class="srow"><div><b>Restore from a backup</b><small>Paste a code to bring your progress back</small></div><button class="btn" id="s-rs">Restore</button></div></div>
   <div class="card set"><div class="srow"><div><b>Reset progress</b><small>Erase all answers, XP, streaks and badges on this device</small></div><button class="btn danger" id="s-x">Reset</button></div></div>
   <p class="foot">Aceify · ${SQ.courses.length} courses · No account and no personal information collected. Progress is saved only on this device.</p>`;
   $('#s-s').onclick=()=>{S.sound=S.sound===false;save();sndIcons();sfx('tap');settings()};
   $('#s-h').onclick=()=>{S.haptics=S.haptics===false;save();buzz(20);settings()};
   $('#s-m').onclick=()=>{S.fx=S.fx===false;save();settings()};
+  $('#s-bk').onclick=backupSheet;$('#s-rs').onclick=restoreSheet;
   $('#s-x').onclick=()=>{const b=$('#s-x');if(b.dataset.c){S={...S,last:{},missed:[],known:[],xp:0,days:[],badges:[],best:{},dx:{d:'',xp:0},daily:{},used:[]};save();toast('Progress erased');settings()}else{b.dataset.c=1;b.textContent='Tap again to confirm'}};
 }
 
